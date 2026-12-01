@@ -245,7 +245,7 @@ if game.GameId == 1511883870 then
 					RSN.BackgroundColor3 = Color3.new(0.3, 0.8, 0.3)
 					RSN.Text = "Stop"
 					if TargetPlayer ~= "" then
-						pcall(function()
+						local ok, err = pcall(function()
 							local args = {[1] = "equipjutsu",[2] = "v",[3] = game:GetService("ReplicatedStorage").alljutsu.RELL.rell3}
 							game:GetService("Players").LocalPlayer.startevent:FireServer(unpack(args))
 							local args = {[1] = "equipjutsu",[2] = "v",[3] = game:GetService("ReplicatedStorage").alljutsu.RELL.rell2}
@@ -269,7 +269,7 @@ if game.GameId == 1511883870 then
 								local args = {[1] = "equipjutsu",[2] = "v",[3] = game:GetService("ReplicatedStorage").alljutsu.RELL.rell1}
 								game:GetService("Players").LocalPlayer.startevent:FireServer(unpack(args))
 							end
-						end)
+						end) if not ok and err ~= GiveRCLastErr then GiveRCLastErr = err; warn("[GiveRC] " .. tostring(err)) end
 					end
 				else
 					RSN.BackgroundColor3 = Color3.new(0.2333333, 0.49, 0)
@@ -323,7 +323,7 @@ if game.GameId == 1511883870 then
 		LeScriptLabel.Position = UDim2.new(0, 0, 0.1, 0)
 		LeScriptLabel.Size = UDim2.new(0, 250, 0, 20)
 		LeScriptLabel.Font = Enum.Font.GothamBlack
-		LeScriptLabel.Text = "[StartScript = false --set to true to start \nTargetName = "builderman" --replace with the name of the player you want to give rc \nloadstring(game:HttpGet('https://raw.githubusercontent.com/NoobieDoge/DogeHubV2/Functions/ShindoLifeAutoGiveRELLCoinsScript', true))()]"
+		LeScriptLabel.Text = "[StartScript = false --set to true to start \nTargetName = \"builderman\" --replace with the name of the player you want to give rc \nloadstring(game:HttpGet('https://raw.githubusercontent.com/NoobieDoge/DogeHubV2/Functions/ShindoLifeAutoGiveRELLCoinsScript', true))()]"
 		LeScriptLabel.TextColor3 = Color3.new(0, 0, 0)
 		LeScriptLabel.TextSize = 10
 		LeScriptLabel.TextWrapped = false
@@ -361,7 +361,7 @@ if game.GameId == 1511883870 then
 			CSTC.BackgroundColor3 = Color3.new(0.3, 0.8, 0.3)
 			CSTC.Text = "Script copied to clipboard"
 			wait()
-			setclipboard("StartScript = false --set to true to start \nTargetName = "builderman" --replace with the name of the player you want to give rc \nloadstring(game:HttpGet('https://raw.githubusercontent.com/NoobieDoge/DogeHubV2/Functions/ShindoLifeAutoGiveRELLCoinsScript', true))()', true))()")
+			setclipboard("StartScript = false --set to true to start \nTargetName = \"builderman\" --replace with the name of the player you want to give rc \nloadstring(game:HttpGet('https://raw.githubusercontent.com/NoobieDoge/DogeHubV2/Functions/ShindoLifeAutoGiveRELLCoinsScript', true))()', true))()")
 			wait(1)
 			CSTC.BackgroundColor3 = Color3.new(0.2333333, 0.49, 0)
 			CSTC.Text = "Copy Script to Clipboard"
