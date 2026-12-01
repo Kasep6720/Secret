@@ -1,5 +1,0 @@
-local U='https://raw.githubusercontent.com/NoobieDoge/DogeHubV2/main/DogeHubV2'
-writefile("DR.lua",'local f="DogeArmed.txt"; if not(isfile(f) and os.time()-(tonumber(readfile(f)) or 0)<120) then return end; delfile(f); repeat task.wait() until game:IsLoaded(); local q=queue_on_teleport or queueonteleport; q([[loadstring(readfile("DR.lua"))()]]); loadstring(game:HttpGet("'..U..'",true))()')
-local q=queue_on_teleport or queueonteleport
-q('loadstring(readfile("DR.lua"))()')
-loadstring(game:HttpGet(U,true))()
