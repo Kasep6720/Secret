@@ -3530,8 +3530,6 @@ local function ShindoInfSpin()
 	end
   end
 
-	loadstring(game:HttpGet('https://raw.githubusercontent.com/Kasep6720/Secret/refs/heads/DogeHubV2/Functions/ShindoLifeInfSpinAutoRejoin', true))()
-  
 end
 
 --Shindo My Home
