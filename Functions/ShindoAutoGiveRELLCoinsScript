@@ -323,7 +323,7 @@ if game.GameId == 1511883870 then
 		LeScriptLabel.Position = UDim2.new(0, 0, 0.1, 0)
 		LeScriptLabel.Size = UDim2.new(0, 250, 0, 20)
 		LeScriptLabel.Font = Enum.Font.GothamBlack
-		LeScriptLabel.Text = "[https://raw.githubusercontent.com/\nNoobieDoge/DogeHubV2/Functions/\nShindoLifeAutoSpinRELLBloodline', true))()]"
+		LeScriptLabel.Text = "[StartScript = false --set to true to start \nTargetName = "builderman" --replace with the name of the player you want to give rc \nloadstring(game:HttpGet('https://raw.githubusercontent.com/NoobieDoge/DogeHubV2/Functions/ShindoLifeAutoGiveRELLCoinsScript', true))()]"
 		LeScriptLabel.TextColor3 = Color3.new(0, 0, 0)
 		LeScriptLabel.TextSize = 10
 		LeScriptLabel.TextWrapped = false
@@ -361,7 +361,7 @@ if game.GameId == 1511883870 then
 			CSTC.BackgroundColor3 = Color3.new(0.3, 0.8, 0.3)
 			CSTC.Text = "Script copied to clipboard"
 			wait()
-			setclipboard("loadstring(game:HttpGet('https://raw.githubusercontent.com/NoobieDoge/DogeHubV2/Functions/ShindoLifeAutoSpinRELLBloodline', true))()")
+			setclipboard("StartScript = false --set to true to start \nTargetName = "builderman" --replace with the name of the player you want to give rc \nloadstring(game:HttpGet('https://raw.githubusercontent.com/NoobieDoge/DogeHubV2/Functions/ShindoLifeAutoGiveRELLCoinsScript', true))()', true))()")
 			wait(1)
 			CSTC.BackgroundColor3 = Color3.new(0.2333333, 0.49, 0)
 			CSTC.Text = "Copy Script to Clipboard"
