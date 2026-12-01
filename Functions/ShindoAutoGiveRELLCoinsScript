@@ -1,6 +1,3 @@
-StartScript = true
-TargetName = "Kirito68415"
-
 --Workspace stuff
 local DHV2SAGRCS = "DogeHubV2/ShindoAutoGiveRELLCoinsScript"
 if isfolder(DHV2SAGRCS) == false then
