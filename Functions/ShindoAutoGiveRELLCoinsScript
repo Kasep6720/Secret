@@ -1,28 +1,8 @@
---Workspace stuff
-local DHV2SAGRCS = "DogeHubV2/ShindoAutoGiveRELLCoinsScript"
-if isfolder(DHV2SAGRCS) == false then
-	makefolder(DHV2SAGRCS)
-end
-if isfile(DHV2SAGRCS .. "/StartAutoGiveRC.txt") == false then
-	writefile(DHV2SAGRCS .. "/StartAutoGiveRC.txt","false")
-end
-if isfile(DHV2SAGRCS .. "/TargetPlayer.txt") == false then
-	writefile(DHV2SAGRCS .. "/TargetPlayer.txt","")
-end
-
-if readfile(DHV2SAGRCS .. "/StartAutoGiveRC.txt") == "true" then
-	StartAutoGiveRC = true
-elseif readfile(DHV2SAGRCS .. "/StartAutoGiveRC.txt") == "false" then
-	StartAutoGiveRC = false
-end
 if StartScript == true then
 	StartAutoGiveRC = true
-	writefile(DHV2SAGRCS .. "/StartAutoGiveRC.txt","true")
 else
 	StartAutoGiveRC = false
-	writefile(DHV2SAGRCS .. "/StartAutoGiveRC.txt","false")
 end
-TargetPlayer = readfile(DHV2SAGRCS .. "/TargetPlayer.txt")
 TargetPlayer = TargetName
 
 if game.GameId == 1511883870 then
@@ -196,10 +176,8 @@ if game.GameId == 1511883870 then
 		RSN.Font = Enum.Font.SourceSansBold
 		if StartAutoGiveRC then
 			RSN.Text = "Stop"
-			writefile(DHV2SAGRCS .. "/StartAutoGiveRC.txt","true")
 		else
 			RSN.Text = "Start"
-			writefile(DHV2SAGRCS .. "/StartAutoGiveRC.txt","false")
 		end
 		RSN.Text = "Start"
 		RSN.TextColor3 = Color3.new(1, 1, 1)
@@ -248,7 +226,6 @@ if game.GameId == 1511883870 then
 						PlayerNameTextBox.Text = "[PLAYER NAME]"
 					else
 						TargetPlayer = PlayerNameTextBox.Text
-						writefile(DHV2SAGRCS .. "/TargetPlayer.txt",TargetPlayer)
 						PlayerNameTextBox.Text = "Selected Player: "
 						wait(.5)
 						PlayerNameTextBox.Text = TargetPlayer
