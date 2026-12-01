@@ -3657,6 +3657,7 @@ local function ShindoMyHome()
 	Autosave = bool
   end)
 
+  player:WaitForChild("statz"):WaitForChild("unlocked")
   if player.statz.unlocked:FindFirstChild("kenjutsuslot2") then
 	local kenselect1
 	  section2:addDropdown("Kenjutsu Choice 1",ken,function(KEN1)
