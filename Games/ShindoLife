@@ -2030,6 +2030,10 @@ local function ShindoInfSpin()
 		loadstring(game:HttpGet('https://raw.githubusercontent.com/Kasep6720/Secret/DogeHubV2/Functions/ShindoAutoSpinRELLBloodline', true))()
 	end)
 
+	section2:addButton("Auto Give RELL Coins Script",function()
+		loadstring(game:HttpGet('https://raw.githubusercontent.com/Kasep6720/Secret/DogeHubV2/Functions/ShindoAutoGiveRELLCoinsScript', true))()
+	end)
+
 	-- last page
 	local pagelast = NoobieDoge:addPage("Settings", 5176336983)
 	local settings = pagelast:addSection("Settings")
@@ -3526,6 +3530,8 @@ local function ShindoInfSpin()
 	end
   end
 
+	loadstring(game:HttpGet('https://raw.githubusercontent.com/Kasep6720/Secret/refs/heads/DogeHubV2/Functions/ShindoLifeInfSpinAutoRejoin', true))()
+  
 end
 
 --Shindo My Home
