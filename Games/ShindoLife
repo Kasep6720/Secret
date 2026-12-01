@@ -20,7 +20,7 @@ local npcFolder = game:GetService("Workspace"):FindFirstChild("npc")
 
 local DHW = {}
 -- Custom cursor dot, ported from EggzyHub (Config.Cursor there). Size and colors are guesses, not the game's own dot.
-DHW.Cursor = { Enabled = true, ForceArrow = true, Size = 8, Color = Color3.fromRGB(255, 255, 255), Outline = Color3.fromRGB(0, 0, 0), OutlineThickness = 1 }
+DHW.Cursor = { Enabled = true, ForceArrow = true, Size = 2, Color = Color3.fromRGB(255, 255, 255), Outline = Color3.fromRGB(0, 0, 0), OutlineThickness = 1 }
 function DHW.startCursor()
     local UIS = game:GetService("UserInputService")
     local RS = game:GetService("RunService")
