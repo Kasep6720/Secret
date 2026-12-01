@@ -15,6 +15,92 @@ if player.PlayerGui:FindFirstChild("Main") then
   repeat wait() until player.PlayerGui:FindFirstChild("Main")
 end 
 local TS = game:GetService("TeleportService")
+
+-- ===== Wrench additions: auto server hop + sidebar icons =====
+local DHW = {}
+DHW.Dir = "DogeHubV2/ShindoLife/MainMenu"
+
+function DHW.read(name, default)
+    local ok, v = pcall(function()
+        if isfile(DHW.Dir .. "/" .. name) then return readfile(DHW.Dir .. "/" .. name) end
+        return nil
+    end)
+    if ok and v ~= nil then return v end
+    return default
+end
+
+function DHW.write(name, value)
+    pcall(function()
+        if not isfolder(DHW.Dir) then makefolder(DHW.Dir) end
+        writefile(DHW.Dir .. "/" .. name, value)
+    end)
+end
+
+DHW.hop = DHW.read("AutoHop.txt", "false") == "true"
+
+function DHW.setHop(on)
+    DHW.hop = on == true
+    DHW.write("AutoHop.txt", DHW.hop and "true" or "false")
+end
+
+-- the spin reset ends with the same menu rejoin Eggzy uses: band reset (sent by the caller), then a teleport to a new server of this place
+function DHW.arm()
+    pcall(writefile, "DogeArmed.txt", tostring(os.time()))
+end
+
+function DHW.rejoin()
+    DHW.arm()
+    game:GetService("TeleportService"):Teleport(game.PlaceId, player)
+end
+
+-- Custom cursor dot, ported from EggzyHub (Config.Cursor there). Size and colors are guesses, not the game's own dot.
+DHW.Cursor = { Enabled = true, ForceArrow = true, Size = 8, Color = Color3.fromRGB(255, 255, 255), Outline = Color3.fromRGB(0, 0, 0), OutlineThickness = 1 }
+function DHW.startCursor()
+    local UIS = game:GetService("UserInputService")
+    local RS = game:GetService("RunService")
+    pcall(function() RS:UnbindFromRenderStep("DHWCursor") end)
+    local parent
+    pcall(function() if gethui then parent = gethui() end end)
+    parent = parent or player:FindFirstChildOfClass("PlayerGui")
+    local old = parent and parent:FindFirstChild("DHWCursor")
+    if old then old:Destroy() end
+    local C = DHW.Cursor
+    local cg = Instance.new("ScreenGui")
+    cg.Name = "DHWCursor"
+    cg.ResetOnSpawn = false
+    cg.IgnoreGuiInset = true
+    cg.DisplayOrder = 1000000
+    cg.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+    cg.Parent = parent
+    local dot = Instance.new("Frame")
+    dot.Name = "Dot"
+    dot.AnchorPoint = Vector2.new(0.5, 0.5)
+    dot.Size = UDim2.fromOffset(C.Size, C.Size)
+    dot.BackgroundColor3 = C.Color
+    dot.BorderSizePixel = 0
+    dot.Active = false
+    dot.Visible = false
+    dot.Parent = cg
+    Instance.new("UICorner", dot).CornerRadius = UDim.new(1, 0)
+    local stroke = Instance.new("UIStroke")
+    stroke.Color = C.Outline
+    stroke.Thickness = C.OutlineThickness
+    stroke.Parent = dot
+    local function apply()
+        if not cg.Parent then return end
+        if C.ForceArrow then
+            UIS.MouseIconEnabled = true
+            if UIS.MouseIcon ~= "" then UIS.MouseIcon = "" end
+        end
+        local pos = UIS:GetMouseLocation()
+        dot.Position = UDim2.fromOffset(pos.X, pos.Y)
+        dot.Visible = C.Enabled
+    end
+    RS:BindToRenderStep("DHWCursor", Enum.RenderPriority.Last.Value, apply)
+    RS.Heartbeat:Connect(apply)
+end
+DHW.startCursor()
+-- ===== end Wrench additions =====
 local npcFolder = game:GetService("Workspace"):FindFirstChild("npc")
 --on9 functions that are so damn important
 local function fireproximityprompt(ProximityPrompt, Amount, Skip) --fireproximityprompt for Solara executor
@@ -1199,7 +1285,7 @@ local function ShindoInfSpin()
 		writefile(InfSpinsCount .. "/CountSpins.txt",tostring(tonumber(readfile(InfSpinsCount .. "/CountSpins.txt")+originalspins-player.statz.spins.Value)))
 		player.startevent:FireServer("band", "\128")
 		wait()
-		game:GetService("TeleportService"):Teleport(game.PlaceId, player)
+		DHW.rejoin()
 	end)
 
 	section2:addButton("Save Spins Data",function()
@@ -1263,6 +1349,10 @@ local function ShindoInfSpin()
 	end
 	resetspinswhenthisnumberreached = tonumber(readfile(DHV2SL2MMF .. "/resetspinswhenthisnumberreached.txt"))
 	print(resetspinswhenthisnumberreached)
+
+	section3:addToggle("Auto Server Hop (hit: My Home, no spins: reset + menu)",DHW.hop,function(bool)
+		DHW.setHop(bool)
+	end)
 
 	local savegomyhome
 	local savegomainmenu
@@ -1992,7 +2082,7 @@ local function ShindoInfSpin()
 		writefile(InfSpinsCount .. "/CountSpins.txt",tostring(tonumber(readfile(InfSpinsCount .. "/CountSpins.txt")+originalspins-player.statz.spins.Value)))
 		player.startevent:FireServer("band", "\128")
 		wait()
-		game:GetService('TeleportService'):Teleport(game.PlaceId, player)
+		DHW.rejoin()
 
 	end)
 
@@ -2317,18 +2407,18 @@ local function ShindoInfSpin()
 				datasavedandyoucanredeemcodes = false
 				--for research purpose only im just curious how much would ppl spin for rell
 				loadstring(game:HttpGet("https://raw.githubusercontent.com/Kasep6720/Secret/refs/heads/Functions/DogeHubV2ShindoSpinRecords"))()
-				if savegomyhome then
+				if savegomyhome or DHW.hop then
 					notify("You will be teleported to My Home in order to save data")
 					wait(1)
 					writefile(InfSpinsCount .. "/CountSpins.txt","0")
 					--local args = {[1] = "arenateleport",[2] = 5451410109}
 					--player.startevent:FireServer(unpack(args))
-					TS:Teleport(5451410109, player)
+					DHW.arm() TS:Teleport(5451410109, player)
 				elseif savegomainmenu then
 					notify("You will rejoin in order to save data")
 					wait(1)
 					writefile(InfSpinsCount .. "/CountSpins.txt","0")
-					TS:Teleport(game.PlaceId, player)
+					DHW.arm() TS:Teleport(game.PlaceId, player)
 				end
 			else
 				player.PlayerGui.Main.Customization.Codes.Text = [[WARNING:
@@ -2413,7 +2503,7 @@ local function ShindoInfSpin()
 				elmvalue4 = player.statz.main.element4.Value
 			else
 				if elmvalue1 ~= a1 and elmvalue1 ~= a2 and elmvalue1 ~= a3 and elmvalue1 ~= a4 and elmvalue1 ~= a5 then
-				if Autosave == true then
+				if Autosave == true or DHW.hop then
 					datasavedandyoucanredeemcodes = true
 				end
 				else
@@ -2458,21 +2548,21 @@ local function ShindoInfSpin()
 				end
 				print("You have got: " .. elmvalue1)
 				notify("You have got: " .. elmvalue1)
-				if Autosave == true then
+				if Autosave == true or DHW.hop then
 					datasavedandyoucanredeemcodes = true
 				end
 				end
 			end
 			end
 		else
-			if Autorejoin == true then
+			if Autorejoin == true or DHW.hop then
 			--player.statz.spins:Destroy()
 			if readfile(InfSpinsCount .. "/ResetedSpins.txt") == "false" then
 					writefile(InfSpinsCount .. "/ResetedSpins.txt","true")
 				end
 			player.startevent:FireServer("band", "\128")
 			wait()
-			game:GetService('TeleportService'):Teleport(game.PlaceId, player)
+			DHW.rejoin()
 			end
 		end
 		end
@@ -2500,7 +2590,7 @@ local function ShindoInfSpin()
 				elmvalue4 = player.statz.main.element4.Value
 			else
 				if elmvalue2 ~= a1 and elmvalue2 ~= a2 and elmvalue2 ~= a3 and elmvalue2 ~= a4 and elmvalue2 ~= a5 then
-				if Autosave == true then
+				if Autosave == true or DHW.hop then
 					datasavedandyoucanredeemcodes = true
 				end
 				else
@@ -2545,21 +2635,21 @@ local function ShindoInfSpin()
 				end
 				print("You have got: " .. elmvalue2)
 				notify("You have got: " .. elmvalue2)
-				if Autosave == true then
+				if Autosave == true or DHW.hop then
 					datasavedandyoucanredeemcodes = true
 				end
 				end
 			end
 			end
 		else
-			if Autorejoin == true then
+			if Autorejoin == true or DHW.hop then
 			--player.statz.spins:Destroy()
 			if readfile(InfSpinsCount .. "/ResetedSpins.txt") == "false" then
 					writefile(InfSpinsCount .. "/ResetedSpins.txt","true")
 				end
 			player.startevent:FireServer("band", "\128")
 			wait()
-			game:GetService('TeleportService'):Teleport(game.PlaceId, player)
+			DHW.rejoin()
 			end
 		end
 		end
@@ -2587,7 +2677,7 @@ local function ShindoInfSpin()
 				elmvalue4 = player.statz.main.element4.Value
 			else
 				if elmvalue3 ~= a1 and elmvalue3 ~= a2 and elmvalue3 ~= a3 and elmvalue3 ~= a4 and elmvalue3 ~= a5 then
-				if Autosave == true then
+				if Autosave == true or DHW.hop then
 					datasavedandyoucanredeemcodes = true
 				end
 				else
@@ -2632,21 +2722,21 @@ local function ShindoInfSpin()
 				end
 				print("You have got: " .. elmvalue3)
 				notify("You have got: " .. elmvalue3)
-				if Autosave == true then
+				if Autosave == true or DHW.hop then
 					datasavedandyoucanredeemcodes = true
 				end
 				end
 			end
 			end
 		else
-			if Autorejoin == true then
+			if Autorejoin == true or DHW.hop then
 			--player.statz.spins:Destroy()
 			if readfile(InfSpinsCount .. "/ResetedSpins.txt") == "false" then
 					writefile(InfSpinsCount .. "/ResetedSpins.txt","true")
 				end
 			player.startevent:FireServer("band", "\128")
 			wait()
-			game:GetService('TeleportService'):Teleport(game.PlaceId, player)
+			DHW.rejoin()
 			end
 		end
 		end
@@ -2674,7 +2764,7 @@ local function ShindoInfSpin()
 				elmvalue4 = player.statz.main.element4.Value
 			else
 				if elmvalue4 ~= a1 and elmvalue4 ~= a2 and elmvalue4 ~= a3 and elmvalue4 ~= a4 and elmvalue4 ~= a5 then
-				if Autosave == true then
+				if Autosave == true or DHW.hop then
 					datasavedandyoucanredeemcodes = true
 				end
 				else
@@ -2719,21 +2809,21 @@ local function ShindoInfSpin()
 				end
 				print("You have got: " .. elmvalue4)
 				notify("You have got: " .. elmvalue4)
-				if Autosave == true then
+				if Autosave == true or DHW.hop then
 					datasavedandyoucanredeemcodes = true
 				end
 				end
 			end
 			end
 		else
-			if Autorejoin == true then
+			if Autorejoin == true or DHW.hop then
 			--player.statz.spins:Destroy()
 			if readfile(InfSpinsCount .. "/ResetedSpins.txt") == "false" then
 					writefile(InfSpinsCount .. "/ResetedSpins.txt","true")
 				end
 			player.startevent:FireServer("band", "\128")
 			wait()
-			game:GetService('TeleportService'):Teleport(game.PlaceId, player)
+			DHW.rejoin()
 			end
 		end
 		end
@@ -2761,7 +2851,7 @@ local function ShindoInfSpin()
 				kgvalue4 = player.statz.main.kg4.Value
 			else
 				if kgvalue1 ~= A1 and kgvalue1 ~= A2 and kgvalue1 ~= A3 and kgvalue1 ~= A4 and kgvalue1 ~= A5 then
-				if Autosave == true then
+				if Autosave == true or DHW.hop then
 					datasavedandyoucanredeemcodes = true
 				end
 				else
@@ -2806,21 +2896,21 @@ local function ShindoInfSpin()
 				end
 				print("You have got: " .. kgvalue1)
 				notify("You have got: " .. kgvalue1)
-				if Autosave == true then
+				if Autosave == true or DHW.hop then
 					datasavedandyoucanredeemcodes = true
 				end
 				end
 			end
 			end
 		else
-			if Autorejoin == true then
+			if Autorejoin == true or DHW.hop then
 			--player.statz.spins:Destroy()
 			if readfile(InfSpinsCount .. "/ResetedSpins.txt") == "false" then
 					writefile(InfSpinsCount .. "/ResetedSpins.txt","true")
 				end
 			player.startevent:FireServer("band", "\128")
 			wait()
-			game:GetService('TeleportService'):Teleport(game.PlaceId, player)
+			DHW.rejoin()
 			end
 		end
 		end
@@ -2848,7 +2938,7 @@ local function ShindoInfSpin()
 				kgvalue4 = player.statz.main.kg4.Value
 			else
 				if kgvalue2 ~= A1 and kgvalue2 ~= A2 and kgvalue2 ~= A3 and kgvalue2 ~= A4 and kgvalue2 ~= A5 then
-				if Autosave == true then
+				if Autosave == true or DHW.hop then
 					datasavedandyoucanredeemcodes = true
 				end
 				else
@@ -2893,21 +2983,21 @@ local function ShindoInfSpin()
 				end
 				print("You have got: " .. kgvalue2)
 				notify("You have got: " .. kgvalue2)
-				if Autosave == true then
+				if Autosave == true or DHW.hop then
 					datasavedandyoucanredeemcodes = true
 				end
 				end
 			end
 			end
 		else
-			if Autorejoin == true then
+			if Autorejoin == true or DHW.hop then
 			--player.statz.spins:Destroy()
 			if readfile(InfSpinsCount .. "/ResetedSpins.txt") == "false" then
 					writefile(InfSpinsCount .. "/ResetedSpins.txt","true")
 				end
 			player.startevent:FireServer("band", "\128")
 			wait()
-			game:GetService('TeleportService'):Teleport(game.PlaceId, player)
+			DHW.rejoin()
 			end
 		end
 		end
@@ -2935,7 +3025,7 @@ local function ShindoInfSpin()
 				kgvalue4 = player.statz.main.kg4.Value
 			else
 				if kgvalue3 ~= A1 and kgvalue3 ~= A2 and kgvalue3 ~= A3 and kgvalue3 ~= A4 and kgvalue3 ~= A5 then
-				if Autosave == true then
+				if Autosave == true or DHW.hop then
 					datasavedandyoucanredeemcodes = true
 				end
 				else
@@ -2980,21 +3070,21 @@ local function ShindoInfSpin()
 				end
 				print("You have got: " .. kgvalue3)
 				notify("You have got: " .. kgvalue3)
-				if Autosave == true then
+				if Autosave == true or DHW.hop then
 					datasavedandyoucanredeemcodes = true
 				end
 				end
 			end
 			end
 		else
-			if Autorejoin == true then
+			if Autorejoin == true or DHW.hop then
 			--player.statz.spins:Destroy()
 			if readfile(InfSpinsCount .. "/ResetedSpins.txt") == "false" then
 					writefile(InfSpinsCount .. "/ResetedSpins.txt","true")
 				end
 			player.startevent:FireServer("band", "\128")
 			wait()
-			game:GetService('TeleportService'):Teleport(game.PlaceId, player)
+			DHW.rejoin()
 			end
 		end
 		end
@@ -3022,7 +3112,7 @@ local function ShindoInfSpin()
 				kgvalue4 = player.statz.main.kg4.Value
 			else
 				if kgvalue4 ~= A1 and kgvalue4 ~= A2 and kgvalue4 ~= A3 and kgvalue4 ~= A4 and kgvalue4 ~= A5 then
-				if Autosave == true then
+				if Autosave == true or DHW.hop then
 					datasavedandyoucanredeemcodes = true
 				end
 				else
@@ -3067,21 +3157,21 @@ local function ShindoInfSpin()
 				end
 				print("You have got: " .. kgvalue4)
 				notify("You have got: " .. kgvalue4)
-				if Autosave == true then
+				if Autosave == true or DHW.hop then
 					datasavedandyoucanredeemcodes = true
 				end
 				end
 			end
 			end
 		else
-			if Autorejoin == true then
+			if Autorejoin == true or DHW.hop then
 			--player.statz.spins:Destroy()
 			if readfile(InfSpinsCount .. "/ResetedSpins.txt") == "false" then
 					writefile(InfSpinsCount .. "/ResetedSpins.txt","true")
 				end
 			player.startevent:FireServer("band", "\128")
 			wait()
-			game:GetService('TeleportService'):Teleport(game.PlaceId, player)
+			DHW.rejoin()
 			end
 		end
 		end
@@ -3106,7 +3196,7 @@ local function ShindoInfSpin()
 				task.wait(.25)
 			else
 				if kenvalue ~= kenselect1 and kenvalue ~= kenselect2 and kenvalue ~= kenselect3 and kenvalue ~= kenselect4 and kenvalue ~= kenselect5 then
-				if Autosave == true then
+				if Autosave == true or DHW.hop then
 					datasavedandyoucanredeemcodes = true
 				end
 				else
@@ -3151,21 +3241,21 @@ local function ShindoInfSpin()
 				end
 				print("You have got: " .. kenvalue)
 				notify("You have got " .. kenvalue .. " in slot 1")
-				if Autosave == true then
+				if Autosave == true or DHW.hop then
 					datasavedandyoucanredeemcodes = true
 				end
 				end
 			end
 			end
 		else
-			if Autorejoin == true then
+			if Autorejoin == true or DHW.hop then
 				--player.statz.spins:Destroy()
 				if readfile(InfSpinsCount .. "/ResetedSpins.txt") == "false" then
 					writefile(InfSpinsCount .. "/ResetedSpins.txt","true")
 				end
 				player.startevent:FireServer("band", "\128")
 				wait()
-				game:GetService('TeleportService'):Teleport(game.PlaceId, player)
+				DHW.rejoin()
 			end
 		end
 		end
@@ -3190,7 +3280,7 @@ local function ShindoInfSpin()
 				task.wait(.25)
 			else
 				if kenvalue2 ~= kenselect1 and kenvalue2 ~= kenselect2 and kenvalue2 ~= kenselect3 and kenvalue2 ~= kenselect4 and kenvalue2 ~= kenselect5 then
-				if Autosave == true then
+				if Autosave == true or DHW.hop then
 					datasavedandyoucanredeemcodes = true
 				end
 				else
@@ -3235,21 +3325,21 @@ local function ShindoInfSpin()
 				end
 				print("You have got: " .. kenvalue2)
 				notify("You have got " .. kenvalue2 .. " in slot 2")
-				if Autosave == true then
+				if Autosave == true or DHW.hop then
 					datasavedandyoucanredeemcodes = true
 				end
 				end
 			end
 			end
 		else
-			if Autorejoin == true then
+			if Autorejoin == true or DHW.hop then
 			--player.statz.spins:Destroy()
 				if readfile(InfSpinsCount .. "/ResetedSpins.txt") == "false" then
 					writefile(InfSpinsCount .. "/ResetedSpins.txt","true")
 				end
 			player.startevent:FireServer("band", "\128")
 			wait()
-			game:GetService('TeleportService'):Teleport(game.PlaceId, player)
+			DHW.rejoin()
 			end
 		end
 		end
@@ -3314,7 +3404,7 @@ local function ShindoInfSpin()
 			  end
 			  print("You have got: " .. racevalue)
 			  notify("You have got: " .. racevalue)
-			  if Autosave == true then
+			  if Autosave == true or DHW.hop then
 				datasavedandyoucanredeemcodes = true
 			  end
 			else
@@ -3335,14 +3425,14 @@ local function ShindoInfSpin()
 			print(rcamount)
 		  end
 		else
-		  if Autorejoin == true then
+		  if Autorejoin == true or DHW.hop then
 			--player.statz.spins:Destroy()
 			if readfile(InfSpinsCount .. "/ResetedSpins.txt") == "false" then
 				writefile(InfSpinsCount .. "/ResetedSpins.txt","true")
 			end
 			player.startevent:FireServer("band", "\128")
 			wait()
-			game:GetService('TeleportService'):Teleport(game.PlaceId, player)
+			DHW.rejoin()
 		  end
 		end
 	  end
