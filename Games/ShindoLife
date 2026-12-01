@@ -11474,6 +11474,7 @@ local function ShindoMain()
 	local page2 = NoobieDoge:addPage("Misc", 5012544693)
 	local section1 = page2:addSection("Game Functions")
 	local section2 = page2:addSection("Scroll Snipe")
+	local section3 = page2:addSection("Other Scripts")
 	local mission = player.PlayerGui:WaitForChild("Main"):WaitForChild("ingame"):WaitForChild("Missionstory")
 
 	section1:addButton("SuperHuman",function()
@@ -11577,6 +11578,11 @@ local function ShindoMain()
 	  end
 	end
   end)
+
+
+	section3:addButton("Auto Give RELL Coins Script",function()
+		loadstring(game:HttpGet('https://raw.githubusercontent.com/Kasep6720/Secret/DogeHubV2/Functions/ShindoAutoGiveRELLCoinsScript', true))()
+	end)
 
   -- third page
   local page3 = NoobieDoge:addPage("Inf Spin", 5012544693)
