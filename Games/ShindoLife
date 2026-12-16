@@ -193,18 +193,22 @@ function UNBREAKABLE_BLOCKS()
 	  notify("Can't fret over every egg.")
 	end
   end
-  for i,v in pairs(game.workspace:GetChildren()) do
-	if v.Name == player.Name and v:FindFirstChild("blockbreaker") then
-	  v.blockbreaker.Parent = game:GetService("Workspace")[player.Name].gunfolder
-	end
-  end
+  	pcall(function()
+		for i,v in pairs(game.workspace:GetChildren()) do
+			if v.Name == player.Name and v:FindFirstChild("blockbreaker") then
+			v.blockbreaker.Parent = game:GetService("Workspace")[player.Name].gunfolder
+			end
+		end
+	end)
 end
 function DISABLE_UNBREAKABLE_BLOCKS()
-  for i,v in pairs(game.workspace:GetChildren()) do
-	if v.Name == player.Name and v:FindFirstChild("gunfolder") and v.gunfolder:FindFirstChild("blockbreaker") then
-	  v.gunfolder.blockbreaker.Parent = game:GetService("Workspace")[player.Name]
-	end
-  end
+	pcall(function()
+		for i,v in pairs(game.workspace:GetChildren()) do
+			if v.Name == player.Name and v:FindFirstChild("gunfolder") and v.gunfolder:FindFirstChild("blockbreaker") then
+			v.gunfolder.blockbreaker.Parent = game:GetService("Workspace")[player.Name]
+			end
+		end
+	end)
 end
 
 local npcFolder = workspace:WaitForChild("npc")  -- Confirmed Shindo Life NPC path
